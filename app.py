@@ -228,9 +228,9 @@ def display_video_analytics(videos_data):
         # Video details table
         display_df = df[['title', 'view_count', 'like_count', 'comment_count', 'published_at']].copy()
         display_df['published_at'] = pd.to_datetime(display_df['published_at']).dt.strftime('%Y-%m-%d %H:%M')
-        display_df['view_count'] = display_df['view_count'].apply(format_number)
-        display_df['like_count'] = display_df['like_count'].apply(format_number)
-        display_df['comment_count'] = display_df['comment_count'].apply(format_number)
+        display_df['view_count'] = display_df['view_count'].apply(lambda x: format_number(x))
+        display_df['like_count'] = display_df['like_count'].apply(lambda x: format_number(x))
+        display_df['comment_count'] = display_df['comment_count'].apply(lambda x: format_number(x))
         
         display_df.columns = ['Title', 'Views', 'Likes', 'Comments', 'Published']
         
