@@ -243,52 +243,42 @@ def display_video_analytics(videos_data):
 def prepare_csv_data(channel_info, videos_data):
     """Prepare comprehensive data for CSV export"""
     
-    # Channel summary
-    channel_summary = {
-        'Channel Name': [channel_info.get('title', 'N/A')],
-        'Channel ID': [channel_info.get('channel_id', 'N/A')],
-        'Subscribers': [channel_info.get('subscriber_count', 0)],
-        'Total Videos': [channel_info.get('video_count', 0)],
-        'Total Views': [channel_info.get('view_count', 0)],
-        'Created Date': [channel_info.get('created_date', 'N/A')],
-        'Country': [channel_info.get('country', 'N/A')],
-        'Description': [channel_info.get('description', 'N/A')]
-    }
+    # Create a simple structure for CSV export
+    export_data = []
     
-    # Videos data
-    videos_df = pd.DataFrame(videos_data)
+    # Add channel summary first
+    export_data.append(['=== CHANNEL INFORMATION ==='])
+    export_data.append(['Channel Name', channel_info.get('title', 'N/A')])
+    export_data.append(['Channel ID', channel_info.get('channel_id', 'N/A')])
+    export_data.append(['Subscribers', channel_info.get('subscriber_count', 0)])
+    export_data.append(['Total Videos', channel_info.get('video_count', 0)])
+    export_data.append(['Total Views', channel_info.get('view_count', 0)])
+    export_data.append(['Created Date', channel_info.get('created_date', 'N/A')])
+    export_data.append(['Country', channel_info.get('country', 'N/A')])
+    export_data.append(['Description', channel_info.get('description', 'N/A')])
+    export_data.append([''])  # Empty row
     
-    # Calculate additional metrics
-    if not videos_df.empty:
-        videos_df['engagement_rate'] = (videos_df['like_count'] + videos_df['comment_count']) / videos_df['view_count'] * 100
-        videos_df['like_ratio'] = videos_df['like_count'] / videos_df['view_count'] * 100
-        videos_df['comment_ratio'] = videos_df['comment_count'] / videos_df['view_count'] * 100
-    
-    # Combine data
-    channel_df = pd.DataFrame(channel_summary)
-    
-    # Add separator rows
-    separator_df = pd.DataFrame([[''] * len(channel_df.columns)], columns=channel_df.columns)
-    header_df = pd.DataFrame([['=== VIDEO DETAILS ==='] + [''] * (len(channel_df.columns) - 1)], columns=channel_df.columns)
-    
-    # Combine all data
-    if not videos_df.empty:
-        # Ensure videos_df has same columns as channel_df for concatenation
-        videos_export = videos_df[['title', 'video_id', 'view_count', 'like_count', 'comment_count', 
-                                  'engagement_rate', 'like_ratio', 'comment_ratio', 'duration', 'published_at']]
+    # Add video details
+    if videos_data:
+        export_data.append(['=== VIDEO DETAILS ==='])
+        export_data.append(['Title', 'Video ID', 'Views', 'Likes', 'Comments', 'Engagement Rate (%)', 'Duration', 'Published Date'])
         
-        # Add empty columns to match channel_df structure
-        while len(videos_export.columns) < len(channel_df.columns):
-            videos_export[f'empty_{len(videos_export.columns)}'] = ''
-        
-        # Rename columns to match
-        videos_export.columns = channel_df.columns[:len(videos_export.columns)]
-        
-        combined_df = pd.concat([channel_df, separator_df, header_df, videos_export], ignore_index=True)
-    else:
-        combined_df = channel_df
+        for video in videos_data:
+            engagement_rate = ((video['like_count'] + video['comment_count']) / video['view_count'] * 100) if video['view_count'] > 0 else 0
+            export_data.append([
+                video['title'],
+                video['video_id'],
+                video['view_count'],
+                video['like_count'],
+                video['comment_count'],
+                round(engagement_rate, 2),
+                video['duration'],
+                video['published_at']
+            ])
     
-    return combined_df
+    # Convert to DataFrame
+    df = pd.DataFrame(export_data)
+    return df
 
 if __name__ == "__main__":
     main()
