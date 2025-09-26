@@ -41,3 +41,4 @@ localPort = 45107
 externalPort = 3001
 
 
+git push -u origin main
